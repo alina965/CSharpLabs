@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace laba;
 
@@ -42,7 +44,10 @@ public class DbMode
         await using var dataSource =
             NpgsqlDataSource.Create(connectionString);
         
-        var repository = new SemesterRepository(dataSource);
+        var options = new DbContextOptionsBuilder<SemesterDbContext>()
+            .UseNpgsql(dataSource).Options;
+        var contextFactory = new PooledDbContextFactory<SemesterDbContext>(options);
+        var repository = new SemesterRepository(contextFactory);
         await repository.InitializeAsync();
         
         IStrategy strategy = new AlwaysAttendStrategy();
@@ -75,6 +80,7 @@ public class DbMode
         var builder = Host.CreateApplicationBuilder();
         
         builder.Services.AddSingleton(engine);
+        builder.Services.AddSingleton<IDbContextFactory<SemesterDbContext>>(contextFactory);
         builder.Services.AddSingleton(repository);
         builder.Services.AddSingleton(new DbSession(sessionId));
 

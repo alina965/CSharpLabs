@@ -1,5 +1,7 @@
 using laba;
 using Npgsql;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace laba.Tests;
 
@@ -15,7 +17,9 @@ public class PostgresTests : IAsyncLifetime
             ?? throw new InvalidOperationException("Задай переменную LABA_TEST_DB.");
 
         _dataSource = NpgsqlDataSource.Create(connectionString);
-        _repository = new SemesterRepository(_dataSource);
+        var options = new DbContextOptionsBuilder<SemesterDbContext>()
+            .UseNpgsql(_dataSource).Options;
+        _repository = new SemesterRepository(new PooledDbContextFactory<SemesterDbContext>(options));
     }
 
     public async Task InitializeAsync()
@@ -54,6 +58,18 @@ public class PostgresTests : IAsyncLifetime
         Assert.Equal(expected.History, actual.History);
         Assert.Equal(expected.RandomSeed, actual.RandomSeed);
         Assert.Equal(expected.RandomDraws, actual.RandomDraws);
+    }
+
+    [Fact]
+    public async Task Database_UsesCodeFirstMigration()
+    {
+        var options = new DbContextOptionsBuilder<SemesterDbContext>()
+            .UseNpgsql(_dataSource).Options;
+        await using var db = new SemesterDbContext(options);
+
+        Assert.Single(await db.Database.GetAppliedMigrationsAsync());
+        Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+        Assert.False(db.Database.HasPendingModelChanges());
     }
 
     [Fact]
