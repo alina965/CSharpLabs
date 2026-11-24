@@ -24,6 +24,46 @@ public class SimulationTests
         Enum.GetValues<Subject>().Select(subject => new Teacher(subject, rule)).ToArray();
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CopyRule_UsesYesterdayOfSubjectA(bool askedA)
+    {
+        var yesterday = new[] { !askedA, askedA, !askedA, !askedA, !askedA, !askedA };
+        var teacher = new Teacher(Subject.Physics,
+            new TeacherRule(AskRuleKind.IfAskedYesterdayA, Subject.LinearAlgebra));
+
+        Assert.Equal(askedA, teacher.DecideAsk(yesterday, new ControlledRandom(0)));
+    }
+
+    private sealed class ObservingStrategy : IStrategy
+    {
+        public bool[] DecideDay(int day, IReadOnlyStudentHistory history)
+        {
+            if (day == 2)
+            {
+                Assert.True(history.WasAsked(1, Subject.Calculus));
+                Assert.False(history.WasAsked(1, Subject.English));
+            }
+            if (day == 3)
+                Assert.True(history.WasAsked(2, Subject.English));
+
+            return Enumerable.Repeat(true, 6).ToArray();
+        }
+    }
+
+    [Fact]
+    public void Step_UsesPreviousDayAndUpdatesYesterday()
+    {
+        var teachers = Teachers(new TeacherRule(AskRuleKind.IfAskedYesterdayA, Subject.Calculus));
+        teachers[0] = new Teacher(Subject.Calculus, new TeacherRule(AskRuleKind.Random));
+        var engine = new SimulationEngine(new ObservingStrategy(), new ControlledRandom(0), teachers);
+
+        engine.Step();
+        engine.Step();
+        Assert.Equal(3, engine.Step().Day);
+    }
+
+    [Theory]
     [InlineData(0, true)]
     [InlineData(1, false)]
     public void RandomRule_UsesControlledRandom(int randomValue, bool expected)
