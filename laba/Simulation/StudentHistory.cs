@@ -1,4 +1,8 @@
-namespace laba;
+using laba.Data;
+using laba.Models;
+using laba.Strategies;
+
+namespace laba.Simulation;
 
 public class StudentHistory : IReadOnlyStudentHistory
 {

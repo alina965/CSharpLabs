@@ -1,4 +1,4 @@
-namespace laba;
+namespace laba.Simulation;
 
 public sealed class ReplayRandom : Random
 {

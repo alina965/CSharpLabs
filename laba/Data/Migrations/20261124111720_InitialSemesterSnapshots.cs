@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace laba.Migrations;
+namespace laba.Data.Migrations;
 
 public partial class InitialSemesterSnapshots : Migration
 {

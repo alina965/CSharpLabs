@@ -1,6 +1,8 @@
+using laba.Data;
+using laba.Simulation;
 using Microsoft.Extensions.Hosting;
 
-namespace laba;
+namespace laba.Services;
 
 public record DbSession(Guid Id);
 

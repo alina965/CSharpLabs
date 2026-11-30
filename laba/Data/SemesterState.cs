@@ -1,4 +1,6 @@
-namespace laba;
+using laba.Models;
+
+namespace laba.Data;
 
 public record TeacherState(
     Subject Subject,

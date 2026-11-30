@@ -1,10 +1,13 @@
+using laba.Data;
+using laba.Simulation;
+using laba.Strategies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
-namespace laba;
+namespace laba.Services;
 
 public class DbMode
 {

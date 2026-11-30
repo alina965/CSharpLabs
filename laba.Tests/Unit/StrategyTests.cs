@@ -1,6 +1,8 @@
-using laba;
+using laba.Models;
+using laba.Simulation;
+using laba.Strategies;
 
-namespace laba.Tests;
+namespace laba.Tests.Unit;
 
 public class StrategyTests
 {
@@ -15,12 +17,12 @@ public class StrategyTests
         if (historyKind != 0)
         {
             for (var day = 1; day <= 5; day++)
-            foreach (var subject in Enum.GetValues<Subject>())
-            {
-                var asked = historyKind == 1 ||
-                    (historyKind == 3 && (day + (int)subject) % 2 == 0);
-                history.Record(day, subject, true, asked);
-            }
+                foreach (var subject in Enum.GetValues<Subject>())
+                {
+                    var asked = historyKind == 1 ||
+                                (historyKind == 3 && (day + (int)subject) % 2 == 0);
+                    history.Record(day, subject, true, asked);
+                }
         }
 
         var strategy = new AlwaysAttendStrategy();

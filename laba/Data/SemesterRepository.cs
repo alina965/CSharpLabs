@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
-namespace laba;
+namespace laba.Data;
 
 public class SemesterRepository(IDbContextFactory<SemesterDbContext> contextFactory)
 {

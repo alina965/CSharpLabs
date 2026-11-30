@@ -1,4 +1,4 @@
-namespace laba;
+namespace laba.Models;
 
 public enum AskRuleKind
 {

@@ -1,7 +1,8 @@
+using laba.Simulation;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace laba;
+namespace laba.Services;
 
 public class SemesterWorker : BackgroundService
 {

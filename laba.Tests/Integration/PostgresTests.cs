@@ -1,9 +1,13 @@
-using laba;
+using laba.Data;
+using laba.Models;
+using laba.Services;
+using laba.Simulation;
+using laba.Strategies;
 using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 
-namespace laba.Tests;
+namespace laba.Tests.Integration;
 
 public class PostgresTests : IAsyncLifetime
 {

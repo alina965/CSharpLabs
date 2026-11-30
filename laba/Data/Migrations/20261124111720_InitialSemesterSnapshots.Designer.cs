@@ -4,11 +4,10 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using laba;
 
 #nullable disable
 
-namespace laba.Migrations
+namespace laba.Data.Migrations
 {
     [DbContext(typeof(SemesterDbContext))]
     [Migration("20261124111720_InitialSemesterSnapshots")]
@@ -23,7 +22,7 @@ namespace laba.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("laba.SemesterSnapshot", b =>
+            modelBuilder.Entity("laba.Data.SemesterSnapshot", b =>
                 {
                     b.Property<Guid>("SessionId")
                         .HasColumnType("uuid")

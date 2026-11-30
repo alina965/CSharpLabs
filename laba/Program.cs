@@ -1,4 +1,9 @@
-﻿namespace laba;
+﻿using laba.Models;
+using laba.Services;
+using laba.Simulation;
+using laba.Strategies;
+
+namespace laba;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace laba;
+namespace laba.Data;
 
 public class SemesterDbContext(DbContextOptions<SemesterDbContext> options) : DbContext(options)
 {

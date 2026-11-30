@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace laba;
+namespace laba.Data;
 
 public class SemesterDbContextFactory : IDesignTimeDbContextFactory<SemesterDbContext>
 {

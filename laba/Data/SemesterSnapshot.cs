@@ -1,4 +1,4 @@
-namespace laba;
+namespace laba.Data;
 
 public class SemesterSnapshot
 {

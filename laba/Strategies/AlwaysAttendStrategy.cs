@@ -1,4 +1,4 @@
-namespace laba;
+namespace laba.Strategies;
 
 public class AlwaysAttendStrategy : IStrategy
 {

@@ -1,6 +1,8 @@
-using laba;
+using laba.Models;
+using laba.Simulation;
+using laba.Strategies;
 
-namespace laba.Tests;
+namespace laba.Tests.Unit;
 
 public class SimulationTests
 {

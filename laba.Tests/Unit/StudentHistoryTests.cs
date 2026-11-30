@@ -1,6 +1,7 @@
-using laba;
+using laba.Models;
+using laba.Simulation;
 
-namespace laba.Tests;
+namespace laba.Tests.Unit;
 
 public class StudentHistoryTests
 {
