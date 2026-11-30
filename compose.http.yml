@@ -1,0 +1,85 @@
+name: laba-microservices
+
+x-teacher: &teacher
+  build:
+    context: .
+    dockerfile: Dockerfile.microservices
+    args:
+      PROJECT: laba.TeacherService
+  environment: &teacher-env
+    HISTORY_URL: http://history:8080/
+    HISTORY_TRANSPORT: http
+  depends_on:
+    history:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+    interval: 2s
+    timeout: 2s
+    retries: 30
+
+services:
+  history:
+    build:
+      context: .
+      dockerfile: Dockerfile.microservices
+      args:
+        PROJECT: laba.HistoryService
+    environment:
+      HISTORY_TRANSPORT: http
+    ports:
+      - "127.0.0.1:5080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  calculus:
+    <<: *teacher
+    environment:
+      <<: *teacher-env
+      SUBJECT: Calculus
+    ports:
+      - "127.0.0.1:5100:8080"
+
+  linear-algebra:
+    <<: *teacher
+    environment:
+      <<: *teacher-env
+      SUBJECT: LinearAlgebra
+    ports:
+      - "127.0.0.1:5101:8080"
+
+  discrete-math:
+    <<: *teacher
+    environment:
+      <<: *teacher-env
+      SUBJECT: DiscreteMathematics
+    ports:
+      - "127.0.0.1:5102:8080"
+
+  programming:
+    <<: *teacher
+    environment:
+      <<: *teacher-env
+      SUBJECT: Programming
+    ports:
+      - "127.0.0.1:5103:8080"
+
+  physics:
+    <<: *teacher
+    environment:
+      <<: *teacher-env
+      SUBJECT: Physics
+    ports:
+      - "127.0.0.1:5104:8080"
+
+  english:
+    <<: *teacher
+    environment:
+      <<: *teacher-env
+      SUBJECT: English
+    ports:
+      - "127.0.0.1:5105:8080"
+
