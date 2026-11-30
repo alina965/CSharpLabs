@@ -1,4 +1,4 @@
-using laba;
+using laba.Models;
 
 namespace laba.Networking;
 

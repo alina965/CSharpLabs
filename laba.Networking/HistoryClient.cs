@@ -16,18 +16,4 @@ public sealed class HistoryClient(HttpClient http)
         response.EnsureSuccessStatusCode();
     }
 
-    public async Task WaitForDayAsync(Guid sessionId, int day, TimeSpan timeout, CancellationToken ct)
-    {
-        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        deadline.CancelAfter(timeout);
-        try
-        {
-            while (!(await ReadDayAsync(sessionId, day, deadline.Token)).Complete)
-                await Task.Delay(100, deadline.Token);
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            throw new TimeoutException($"За день {day} не получены результаты всех шести предметов.");
-        }
-    }
 }

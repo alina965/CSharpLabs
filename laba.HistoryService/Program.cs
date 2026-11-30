@@ -1,15 +1,9 @@
-using laba;
+using laba.Models;
 using laba.HistoryService;
 using laba.Networking;
 
 var builder = WebApplication.CreateBuilder(args);
-var transport = builder.Configuration["HISTORY_TRANSPORT"] ?? "http";
-if (transport is not ("http" or "queue"))
-    throw new InvalidOperationException("HISTORY_TRANSPORT должен быть http или queue.");
-
 builder.Services.AddSingleton<HistoryStore>();
-if (transport == "queue")
-    builder.Services.AddHostedService<HistoryConsumer>();
 
 var app = builder.Build();
 
@@ -31,24 +25,21 @@ app.MapGet("/sessions/{sessionId:guid}/yesterday/{day:int}/{subject:int}",
             ? Results.Ok(new { asked = yesterday.Asked[subject] })
             : Results.Conflict(new { error = "Вчерашний день ещё не полностью записан." });
     });
-if (transport == "http")
+app.MapPost("/lessons", async (LessonEvent lesson, HistoryStore store, CancellationToken ct) =>
 {
-    app.MapPost("/lessons", async (LessonEvent lesson, HistoryStore store, CancellationToken ct) =>
+    try
     {
-        try
-        {
-            await store.SaveAsync(lesson, ct);
-            return Results.Ok();
-        }
-        catch (ArgumentException error)
-        {
-            return Results.BadRequest(new { error = error.Message });
-        }
-        catch (InvalidOperationException error)
-        {
-            return Results.Conflict(new { error = error.Message });
-        }
-    });
-}
+        await store.SaveAsync(lesson, ct);
+        return Results.Ok();
+    }
+    catch (ArgumentException error)
+    {
+        return Results.BadRequest(new { error = error.Message });
+    }
+    catch (InvalidOperationException error)
+    {
+        return Results.Conflict(new { error = error.Message });
+    }
+});
 
 await app.RunAsync();

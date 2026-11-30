@@ -1,4 +1,5 @@
 using laba.Networking;
+using laba.Models;
 
 namespace laba.TeacherService;
 

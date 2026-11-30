@@ -1,11 +1,12 @@
 using laba.Networking;
+using laba.Models;
 
 namespace laba.HistoryService;
 
 public sealed class HistoryStore
 {
     private readonly object _gate = new();
-    private readonly Dictionary<(Guid Session, int Day, laba.Subject Subject), bool> _lessons = new();
+    private readonly Dictionary<(Guid Session, int Day, Subject Subject), bool> _lessons = new();
 
     public Task SaveAsync(LessonEvent lesson, CancellationToken ct)
     {
@@ -30,7 +31,7 @@ public sealed class HistoryStore
         var asked = new bool?[6];
         lock (_gate)
         {
-            foreach (var subject in Enum.GetValues<laba.Subject>())
+            foreach (var subject in Enum.GetValues<Subject>())
                 if (_lessons.TryGetValue((sessionId, day, subject), out var value))
                     asked[(int)subject] = value;
         }
