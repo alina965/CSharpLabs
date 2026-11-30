@@ -1,6 +1,4 @@
-using laba;
-
-namespace laba.Tests;
+namespace laba.Tests.Unit;
 
 public class SimulationTests
 {
@@ -54,7 +52,7 @@ public class SimulationTests
     [Fact]
     public void Step_UsesPreviousDayAndUpdatesYesterday()
     {
-        var teachers = Teachers(new TeacherRule(AskRuleKind.IfAskedYesterdayA, Subject.Calculus));
+        var teachers = Teachers(new TeacherRule(AskRuleKind.IfAskedYesterdayA));
         teachers[0] = new Teacher(Subject.Calculus, new TeacherRule(AskRuleKind.Random));
         var engine = new SimulationEngine(new ObservingStrategy(), new ControlledRandom(0), teachers);
 
@@ -92,7 +90,7 @@ public class SimulationTests
     public void XorRule_RejectsEqualSubjects()
     {
         Assert.Throws<ArgumentException>(() => new TeacherRule(
-            AskRuleKind.XorYesterdayAb, Subject.Calculus, Subject.Calculus));
+            AskRuleKind.XorYesterdayAb));
     }
 
     [Theory]
