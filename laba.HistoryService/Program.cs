@@ -1,9 +1,9 @@
 using laba.Models;
 using laba.HistoryService;
-using laba.Networking;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<HistoryStore>();
+builder.Services.AddHostedService<HistoryConsumer>();
 
 var app = builder.Build();
 
@@ -25,21 +25,5 @@ app.MapGet("/sessions/{sessionId:guid}/yesterday/{day:int}/{subject:int}",
             ? Results.Ok(new { asked = yesterday.Asked[subject] })
             : Results.Conflict(new { error = "Вчерашний день ещё не полностью записан." });
     });
-app.MapPost("/lessons", async (LessonEvent lesson, HistoryStore store, CancellationToken ct) =>
-{
-    try
-    {
-        await store.SaveAsync(lesson, ct);
-        return Results.Ok();
-    }
-    catch (ArgumentException error)
-    {
-        return Results.BadRequest(new { error = error.Message });
-    }
-    catch (InvalidOperationException error)
-    {
-        return Results.Conflict(new { error = error.Message });
-    }
-});
 
 await app.RunAsync();

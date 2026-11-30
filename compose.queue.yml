@@ -1,6 +1,5 @@
 x-queue-teacher: &queue-teacher
   environment:
-    HISTORY_TRANSPORT: queue
     RABBITMQ_URI: amqp://laba:laba_password@rabbitmq:5672/
   depends_on:
     rabbitmq:
@@ -13,14 +12,13 @@ services:
       RABBITMQ_DEFAULT_USER: laba
       RABBITMQ_DEFAULT_PASS: laba_password
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_listener", "5672"]
       interval: 5s
       timeout: 5s
       retries: 30
 
   history:
     environment:
-      HISTORY_TRANSPORT: queue
       RABBITMQ_URI: amqp://laba:laba_password@rabbitmq:5672/
     depends_on:
       rabbitmq:

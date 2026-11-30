@@ -6,6 +6,5 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\laba.Networking\laba.Networking.csproj" />
-    <Compile Remove="HistoryConsumer.cs" />
   </ItemGroup>
 </Project>

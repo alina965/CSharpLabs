@@ -10,10 +10,18 @@ public sealed class HistoryClient(HttpClient http)
             ?? throw new InvalidOperationException("Пустой ответ сервиса истории.");
     }
 
-    public async Task SaveAsync(LessonEvent lesson, CancellationToken ct)
+    public async Task WaitForDayAsync(Guid sessionId, int day, CancellationToken ct)
     {
-        using var response = await http.PostAsJsonAsync("lessons", lesson, ct);
-        response.EnsureSuccessStatusCode();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(TimeSpan.FromSeconds(30));
+        try
+        {
+            while (!(await ReadDayAsync(sessionId, day, deadline.Token)).Complete)
+                await Task.Delay(100, deadline.Token);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            throw new TimeoutException($"История дня {day} не получила все шесть результатов.");
+        }
     }
-
 }
