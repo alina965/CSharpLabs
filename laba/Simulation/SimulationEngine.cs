@@ -26,17 +26,22 @@ public class SimulationEngine : ISimulationEngine
     {
         _strategy = strategy;
         _rng = rng;
-        Reset();
-        if (teachers is not null)
-        {
-            if (teachers.Length != SubjectCount) throw new ArgumentException("Нужно шесть преподавателей.", nameof(teachers));
-            _teachers = (Teacher[])teachers.Clone();
-        }
+        Reset(teachers);
     }
 
     public void Reset()
     {
-        _teachers = CreateTeachers(_rng);
+        Reset(null);
+    }
+
+    private void Reset(Teacher[]? teachers)
+    {
+        if (teachers is not null && teachers.Length != SubjectCount)
+        {
+            throw new ArgumentException("Нужно шесть преподавателей.", nameof(teachers));
+        }
+        
+        _teachers = teachers is null ? CreateTeachers(_rng) : (Teacher[])teachers.Clone();
         _yesterdayAsked = new bool[SubjectCount];
         _history = new StudentHistory();
         _currentDay = 0;
