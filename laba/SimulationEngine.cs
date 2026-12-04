@@ -13,9 +13,9 @@ public class SimulationEngine : ISimulationEngine
     private readonly IStrategy _strategy;
     private readonly Random _rng;
 
-    private Teacher[] _teachers = null!;
-    private bool[] _yesterdayAsked = null!;
-    private StudentHistory _history = null!;
+    private Teacher[] _teachers = [];
+    private bool[] _yesterdayAsked = [];
+    private StudentHistory _history = new();
     private int _currentDay;
     private int _totalPleasure;
 
