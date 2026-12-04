@@ -2,8 +2,15 @@ namespace laba;
 
 public class StudentHistory : IReadOnlyStudentHistory
 {
-    private readonly bool[,] _attended =  new bool[101, 6];
-    private readonly bool?[,] _wasAsked =  new bool?[101, 6];
+    private readonly bool[,] _attended;
+    private readonly bool?[,] _wasAsked;
+
+    public StudentHistory(int days)
+    {
+        var subjectCount = Enum.GetValues<Subject>().Length;
+        _attended = new bool[days + 1, subjectCount];
+        _wasAsked = new bool?[days + 1, subjectCount];
+    }
 
     public void Record(int day, Subject subject, bool attended, bool? wasAsked)
     {

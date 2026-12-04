@@ -9,79 +9,70 @@ public class SemesterResult
 
 public class SemesterSimulator
 {
-    private const int Days = 100;
-    private const int SubjectCount = 6;
+    private static readonly Subject[] Subjects = Enum.GetValues<Subject>();
+    private readonly SimulationOptions _options;
+
+    public SemesterSimulator(SimulationOptions options)
+    {
+        _options = options;
+    }
 
     public SemesterResult Run(IStrategy strategy, Random rng)
     {
         var teachers = CreateTeachers(rng);
-        var yesterdayAsked = new bool[SubjectCount];
-        var history = new StudentHistory();
+        var yesterdayAsked = new bool[Subjects.Length];
+        var history = new StudentHistory(_options.Days);
         var pleasure = 0;
 
-        for (var day = 1; day <= Days; day++)
+        for (var day = 1; day <= _options.Days; day++)
         {
-            var attend = strategy.DecideDay(day, history);
-            var todayAsked = new bool[SubjectCount];
+            var result = RunDay(day, strategy, history, teachers, yesterdayAsked, rng);
+            if (result.Expelled)
+                return CreateResult(0, true);
 
-            for (var i = 0; i < SubjectCount; i++)
-            {
-                var subject = (Subject)i;
-                var asked = teachers[i].DecideAsk(yesterdayAsked, rng);
-                todayAsked[i] = asked;
-
-                var went = attend[i];
-
-                switch (went)
-                {
-                    case false when asked:
-                    {
-                        var expelled = new SemesterResult
-                        {
-                            TotalPleasure = 0,
-                            AveragePleasurePerDay = 0,
-                            Expelled = true
-                        };
-                        return expelled;
-                    }
-                    case false:
-                        pleasure++;
-                        break;
-                }
-
-                bool? seenAsk = null;
-                if (went)
-                {
-                    seenAsk = asked;
-                }
-
-                history.Record(day, subject, went, seenAsk);
-            }
-
-            pleasure++;
-            yesterdayAsked = todayAsked;
+            pleasure += result.Pleasure;
+            yesterdayAsked = result.Asked;
         }
 
-        var result = new SemesterResult
-        {
-            TotalPleasure = pleasure,
-            AveragePleasurePerDay = pleasure / (double)Days,
-            Expelled = false
-        };
-        return result;
+        return CreateResult(pleasure, false);
     }
 
-    private static Teacher[] CreateTeachers(Random rng)
+    private static (bool Expelled, int Pleasure, bool[] Asked) RunDay(
+        int day,
+        IStrategy strategy,
+        StudentHistory history,
+        Teacher[] teachers,
+        bool[] yesterdayAsked,
+        Random rng)
     {
-        var teachers = new Teacher[SubjectCount];
+        var attend = strategy.DecideDay(day, history);
+        var todayAsked = new bool[Subjects.Length];
+        var pleasure = 0;
 
-        for (var i = 0; i < SubjectCount; i++)
+        foreach (var subject in Subjects)
         {
-            var subject = (Subject)i;
-            var rule = TeacherRule.CreateRandom(rng);
-            teachers[i] = new Teacher(subject, rule);
+            var index = (int)subject;
+            var asked = teachers[index].DecideAsk(yesterdayAsked, rng);
+            var went = attend[index];
+            todayAsked[index] = asked;
+            if (!went && asked)
+                return (true, 0, todayAsked);
+            if (!went)
+                pleasure++;
+
+            history.Record(day, subject, went, went ? asked : null);
         }
 
-        return teachers;
+        return (false, pleasure + 1, todayAsked);
     }
+
+    private SemesterResult CreateResult(int pleasure, bool expelled) => new()
+    {
+        TotalPleasure = pleasure,
+        AveragePleasurePerDay = (double)pleasure / _options.Days,
+        Expelled = expelled
+    };
+
+    private static Teacher[] CreateTeachers(Random rng) =>
+        Subjects.Select(subject => new Teacher(subject, TeacherRule.CreateRandom(rng))).ToArray();
 }
