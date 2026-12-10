@@ -12,8 +12,7 @@ public interface ISimulationEngine
 
 public class SimulationEngine : ISimulationEngine
 {
-    private const int SubjectCount = 6;
-
+    private static readonly int SubjectCount = Enum.GetValues<Subject>().Length;
     private readonly IStrategy _strategy;
     private readonly Random _rng;
 
@@ -166,6 +165,13 @@ public class SimulationEngine : ISimulationEngine
         IStrategy strategy,
         SemesterState semesterState)
     {
+        if (semesterState.Day < 0)
+        {
+            throw new ArgumentException(
+                "Невозможно восстановить семестр: номер дня отрицательный.",
+                nameof(semesterState));
+        }
+        
         return new SimulationEngine(strategy, semesterState);
     }
 }
