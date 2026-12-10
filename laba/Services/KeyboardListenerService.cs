@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Hosting;
 
-namespace laba;
+namespace laba.Services;
 
 public class KeyboardListenerService(IHostApplicationLifetime lifetime) : BackgroundService
 {
