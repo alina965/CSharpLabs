@@ -12,14 +12,14 @@ public interface ISimulationEngine
 
 public class SimulationEngine : ISimulationEngine
 {
-    private const int SubjectCount = 6;
+    private static readonly int SubjectCount = Enum.GetValues<Subject>().Length;
 
     private readonly IStrategy _strategy;
     private readonly Random _rng;
 
-    private Teacher[] _teachers = null!;
-    private bool[] _yesterdayAsked = null!;
-    private StudentHistory _history = null!;
+    private Teacher[] _teachers = [];
+    private bool[] _yesterdayAsked = [];
+    private StudentHistory _history = new();
     private int _currentDay;
     private int _totalPleasure;
     private DayResult? _expulsionResult;
@@ -30,17 +30,22 @@ public class SimulationEngine : ISimulationEngine
     {
         _strategy = strategy;
         _rng = rng;
-        Reset();
-        if (teachers is not null)
-        {
-            if (teachers.Length != SubjectCount) throw new ArgumentException("Нужно шесть преподавателей.", nameof(teachers));
-            _teachers = (Teacher[])teachers.Clone();
-        }
+        Reset(teachers);
     }
 
     public void Reset()
     {
-        _teachers = CreateTeachers(_rng);
+        Reset(null);
+    }
+
+    private void Reset(Teacher[]? teachers)
+    {
+        if (teachers is not null && teachers.Length != SubjectCount)
+        {
+            throw new ArgumentException("Нужно шесть преподавателей.", nameof(teachers));
+        }
+
+        _teachers = teachers is null ? CreateTeachers(_rng) : (Teacher[])teachers.Clone();
         _yesterdayAsked = new bool[SubjectCount];
         _history = new StudentHistory();
         _currentDay = 0;
