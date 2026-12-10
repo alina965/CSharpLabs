@@ -1,6 +1,4 @@
-﻿namespace laba;
-
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -12,9 +10,10 @@ public class Program
     {
         if (args.Contains("--console"))
         {
+			var options = LoadOptions();
             var engine = new SimulationEngine(new AlwaysAttendStrategy());
             DayResult result = null!;
-            for (var day = 0; day < 100; day++)
+            for (var day = 0; day < options.Days; day++)
             {
                 result = engine.Step();
                 if (result.Expelled) break;
@@ -31,8 +30,6 @@ public class Program
             })
             .ConfigureServices((context, services) =>
             {
-				services.AddSingleton<SimulationOptions>(LoadOptions());
-
                 services.AddSingleton<IStrategy, AlwaysAttendStrategy>();
 
                 services.AddSingleton<ISimulationEngine, SimulationEngine>();

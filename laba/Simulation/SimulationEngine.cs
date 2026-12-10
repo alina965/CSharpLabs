@@ -15,13 +15,11 @@ public class SimulationEngine : ISimulationEngine
 
     private Teacher[] _teachers = [];
     private bool[] _yesterdayAsked = [];
-    private readonly StudentHistory _history;
+    private StudentHistory _history = new();
     private int _currentDay;
     private int _totalPleasure;
+    private DayResult? _expulsionResult;
 
-    public SimulationEngine(
-        IStrategy strategy,
-        SimulationOptions options)
     public SimulationEngine(IStrategy strategy) : this(strategy, new Random()) { }
 
     public SimulationEngine(IStrategy strategy, Random rng, Teacher[]? teachers = null)
@@ -29,10 +27,6 @@ public class SimulationEngine : ISimulationEngine
         _strategy = strategy;
         _rng = rng;
         Reset(teachers);
-        _rng = new Random();
-        _history = new StudentHistory(options.Days);
-
-        Reset();
     }
 
     public void Reset()
@@ -49,7 +43,7 @@ public class SimulationEngine : ISimulationEngine
         
         _teachers = teachers is null ? CreateTeachers(_rng) : (Teacher[])teachers.Clone();
         _yesterdayAsked = new bool[SubjectCount];
-        _history.Clear();
+        _history = new StudentHistory();
         _currentDay = 0;
         _totalPleasure = 0;
         _expulsionResult = null;
@@ -63,8 +57,6 @@ public class SimulationEngine : ISimulationEngine
         if (attend is null || attend.Length != SubjectCount)
             throw new InvalidOperationException("Стратегия должна вернуть шесть решений.");
         _currentDay++;
-
-        var attend = _strategy.DecideDay(_currentDay, _history);
         var todayAsked = new bool[SubjectCount];
 
         for (var i = 0; i < SubjectCount; i++)
