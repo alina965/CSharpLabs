@@ -1,17 +1,33 @@
-﻿namespace laba;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace laba;
 
 public class Program
 {
-    public static void Main()
+    public static async Task Main(string[] args)
     {
-        var strategy = new AlwaysAttendStrategy();
-        var simulator = new SemesterSimulator(LoadOptions());
-        var rng = new Random();
+        var builder = Host.CreateDefaultBuilder(args)
+            .ConfigureLogging(logging =>
+            {
+                logging.ClearProviders();
+                logging.AddConsole();
+                logging.SetMinimumLevel(LogLevel.Warning);
+            })
+            .ConfigureServices((context, services) =>
+            {
+				services.AddSingleton<SimulationOptions>(LoadOptions());
 
-        var result = simulator.Run(strategy, rng);
+                services.AddSingleton<IStrategy, AlwaysAttendStrategy>();
+                services.AddSingleton<ISimulationEngine, SimulationEngine>();
 
-        Console.WriteLine("Общее удовольствие: " + result.TotalPleasure);
-        Console.WriteLine("Среднее удовольствие в день: " + result.AveragePleasurePerDay);
+                services.AddHostedService<SemesterWorker>();
+                services.AddHostedService<KeyboardListenerService>();
+            });
+
+        var host = builder.Build();
+        await host.RunAsync();
     }
 
     private static SimulationOptions LoadOptions()
