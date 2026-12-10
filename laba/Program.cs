@@ -8,6 +8,19 @@ public class Program
 {
     public static async Task Main(string[] args)
     {
+        if (args.Contains("--console"))
+        {
+			var options = LoadOptions();
+            var engine = new SimulationEngine(new AlwaysAttendStrategy());
+            DayResult result = null!;
+            for (var day = 0; day < options.Days; day++)
+            {
+                result = engine.Step();
+                if (result.Expelled) break;
+            }
+            Console.WriteLine($"Дней: {result.Day}. Общее удовольствие: {result.TotalPleasure}. Среднее в день: {result.AveragePleasurePerDay:F2}. Отчислен: {result.Expelled}");
+            return;
+        }
         var builder = Host.CreateDefaultBuilder(args)
             .ConfigureLogging(logging =>
             {
@@ -17,16 +30,15 @@ public class Program
             })
             .ConfigureServices((context, services) =>
             {
-				services.AddSingleton<SimulationOptions>(LoadOptions());
-
                 services.AddSingleton<IStrategy, AlwaysAttendStrategy>();
+
                 services.AddSingleton<ISimulationEngine, SimulationEngine>();
 
                 services.AddHostedService<SemesterWorker>();
                 services.AddHostedService<KeyboardListenerService>();
             });
 
-        var host = builder.Build();
+        using var host = builder.Build();
         await host.RunAsync();
     }
 

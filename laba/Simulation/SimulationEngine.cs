@@ -15,35 +15,48 @@ public class SimulationEngine : ISimulationEngine
 
     private Teacher[] _teachers = [];
     private bool[] _yesterdayAsked = [];
-    private readonly StudentHistory _history;
+    private StudentHistory _history = new();
     private int _currentDay;
     private int _totalPleasure;
+    private DayResult? _expulsionResult;
 
-    public SimulationEngine(
-        IStrategy strategy,
-        SimulationOptions options)
+    public SimulationEngine(IStrategy strategy) : this(strategy, new Random()) { }
+
+    public SimulationEngine(IStrategy strategy, Random rng, Teacher[]? teachers = null)
     {
         _strategy = strategy;
-        _rng = new Random();
-        _history = new StudentHistory(options.Days);
-
-        Reset();
+        _rng = rng;
+        Reset(teachers);
     }
 
     public void Reset()
     {
-        _teachers = CreateTeachers(_rng);
+        Reset(null);
+    }
+
+    private void Reset(Teacher[]? teachers)
+    {
+        if (teachers is not null && teachers.Length != SubjectCount)
+        {
+            throw new ArgumentException("Нужно шесть преподавателей.", nameof(teachers));
+        }
+        
+        _teachers = teachers is null ? CreateTeachers(_rng) : (Teacher[])teachers.Clone();
         _yesterdayAsked = new bool[SubjectCount];
-        _history.Clear();
+        _history = new StudentHistory();
         _currentDay = 0;
         _totalPleasure = 0;
+        _expulsionResult = null;
     }
 
     public DayResult Step()
     {
-        _currentDay++;
+        if (_expulsionResult is not null) return _expulsionResult;
 
-        var attend = _strategy.DecideDay(_currentDay, _history);
+        var attend = _strategy.DecideDay(_currentDay + 1, _history);
+        if (attend is null || attend.Length != SubjectCount)
+            throw new InvalidOperationException("Стратегия должна вернуть шесть решений.");
+        _currentDay++;
         var todayAsked = new bool[SubjectCount];
 
         for (var i = 0; i < SubjectCount; i++)
@@ -57,7 +70,8 @@ public class SimulationEngine : ISimulationEngine
             if (!went && asked)
             {
                 _totalPleasure = 0;
-                return new DayResult
+                _history.Record(_currentDay, subject, false, null);
+                return _expulsionResult = new DayResult
                 {
                     Day = _currentDay,
                     TotalPleasure = 0,
