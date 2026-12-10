@@ -43,10 +43,7 @@ namespace laba.Data.Migrations
 
                     b.HasKey("SessionId", "Day");
 
-                    b.ToTable("semester_snapshots", t =>
-                        {
-                            t.HasCheckConstraint("CK_semester_snapshots_day", "day >= 0");
-                        });
+                    b.ToTable("semester_snapshots");
                 });
 #pragma warning restore 612, 618
         }

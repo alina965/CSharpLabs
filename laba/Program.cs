@@ -1,13 +1,12 @@
-﻿using laba.Models;
+using laba.Models;
 using laba.Services;
 using laba.Simulation;
 using laba.Strategies;
-
-namespace laba;
-
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+
+namespace laba;
 
 public class Program
 {
@@ -21,9 +20,10 @@ public class Program
         
         if (args.Contains("--console"))
         {
+            var options = LoadOptions();
             var engine = new SimulationEngine(new AlwaysAttendStrategy());
             DayResult result = null!;
-            for (var day = 0; day < 100; day++)
+            for (var day = 0; day < options.Days; day++)
             {
                 result = engine.Step();
                 if (result.Expelled) break;
@@ -50,5 +50,13 @@ public class Program
 
         using var host = builder.Build();
         await host.RunAsync();
+    }
+
+    private static SimulationOptions LoadOptions()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        var json = File.ReadAllText(path);
+        return System.Text.Json.JsonSerializer.Deserialize<SimulationOptions>(json)
+            ?? throw new InvalidOperationException("Не удалось прочитать настройки симуляции.");
     }
 }

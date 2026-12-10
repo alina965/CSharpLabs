@@ -71,7 +71,7 @@ public class PostgresTests : IAsyncLifetime
             .UseNpgsql(_dataSource).Options;
         await using var db = new SemesterDbContext(options);
 
-        Assert.Single(await db.Database.GetAppliedMigrationsAsync());
+        Assert.Equal(db.Database.GetMigrations(), await db.Database.GetAppliedMigrationsAsync());
         Assert.Empty(await db.Database.GetPendingMigrationsAsync());
         Assert.False(db.Database.HasPendingModelChanges());
     }
