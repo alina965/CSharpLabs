@@ -3,41 +3,34 @@ using Microsoft.Extensions.Logging;
 
 namespace laba;
 
-public class SemesterWorker : BackgroundService
+public class SemesterWorker(
+    ISimulationEngine engine, 
+    IHostApplicationLifetime lifetime, 
+    ILogger<SemesterWorker> logger, SimulationOptions options) : BackgroundService
 {
-    private readonly ISimulationEngine _engine;
-    private readonly IHostApplicationLifetime _lifetime;
-    private readonly ILogger<SemesterWorker> _logger;
-
-    public SemesterWorker(
-        ISimulationEngine engine, 
-        IHostApplicationLifetime lifetime, 
-        ILogger<SemesterWorker> logger)
-    {
-        _engine = engine;
-        _lifetime = lifetime;
-        _logger = logger;
-    }
-
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("Симуляция запущена. Нажмите любую клавишу для прерывания...");
+        logger.LogInformation("Симуляция запущена. Нажмите любую клавишу для прерывания...");
 
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
 
         while (!stoppingToken.IsCancellationRequested && await timer.WaitForNextTickAsync(stoppingToken))
         {
-            var result = _engine.Step();
+            var result = engine.Step();
 
             Console.WriteLine($"[День {result.Day:D3}] Общее удовольствие: {result.TotalPleasure} | Среднее в день: {result.AveragePleasurePerDay:F2}");
 
             if (result.Expelled)
             {
                 Console.WriteLine("\n!!! Студент попался и был отчислен !!! Приложение останавливается.");
-                _lifetime.StopApplication();
+                lifetime.StopApplication();
                 break;
             }
 
+            if (result.Day < options.Days) continue;
+            Console.WriteLine("\nСеместр успешно завершён!");
+            lifetime.StopApplication();
+            break;
         }
     }
 }
