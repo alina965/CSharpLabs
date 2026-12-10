@@ -6,7 +6,7 @@ namespace laba;
 public class SemesterWorker(
     ISimulationEngine engine, 
     IHostApplicationLifetime lifetime, 
-    ILogger<SemesterWorker> logger) : BackgroundService
+    ILogger<SemesterWorker> logger, SimulationOptions options) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -27,7 +27,7 @@ public class SemesterWorker(
                 break;
             }
 
-            if (result.Day < 100) continue;
+            if (result.Day < options.Days) continue;
             Console.WriteLine("\nСеместр успешно завершён!");
             lifetime.StopApplication();
             break;

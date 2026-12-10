@@ -27,4 +27,10 @@ public class StudentHistory : IReadOnlyStudentHistory
     {
         return _wasAsked[day, (int)subject];
     }
+    
+    public void Clear()
+    {
+        Array.Clear(_attended);
+        Array.Clear(_wasAsked);
+    }
 }

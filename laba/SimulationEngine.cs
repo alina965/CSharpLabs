@@ -8,21 +8,25 @@ public interface ISimulationEngine
 
 public class SimulationEngine : ISimulationEngine
 {
-    private const int SubjectCount = 6;
+    private static readonly int SubjectCount = Enum.GetValues<Subject>().Length;
 
     private readonly IStrategy _strategy;
     private readonly Random _rng;
 
     private Teacher[] _teachers = [];
     private bool[] _yesterdayAsked = [];
-    private StudentHistory _history = new();
+    private readonly StudentHistory _history;
     private int _currentDay;
     private int _totalPleasure;
 
-    public SimulationEngine(IStrategy strategy)
+    public SimulationEngine(
+        IStrategy strategy,
+        SimulationOptions options)
     {
         _strategy = strategy;
         _rng = new Random();
+        _history = new StudentHistory(options.Days);
+
         Reset();
     }
 
@@ -30,7 +34,7 @@ public class SimulationEngine : ISimulationEngine
     {
         _teachers = CreateTeachers(_rng);
         _yesterdayAsked = new bool[SubjectCount];
-        _history = new StudentHistory();
+        _history.Clear();
         _currentDay = 0;
         _totalPleasure = 0;
     }
