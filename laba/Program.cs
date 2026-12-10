@@ -1,8 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-
-namespace laba;
+﻿namespace laba;
 
 public class Program
 {
@@ -17,8 +13,9 @@ public class Program
             })
             .ConfigureServices((context, services) =>
             {
-                services.AddSingleton<IStrategy, AlwaysAttendStrategy>();
+				services.AddSingleton<SimulationOptions>(LoadOptions());
 
+                services.AddSingleton<IStrategy, AlwaysAttendStrategy>();
                 services.AddSingleton<ISimulationEngine, SimulationEngine>();
 
                 services.AddHostedService<SemesterWorker>();
@@ -27,5 +24,13 @@ public class Program
 
         var host = builder.Build();
         await host.RunAsync();
+    }
+
+    private static SimulationOptions LoadOptions()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+        var json = File.ReadAllText(path);
+        return System.Text.Json.JsonSerializer.Deserialize<SimulationOptions>(json)
+            ?? throw new InvalidOperationException("Не удалось прочитать настройки симуляции.");
     }
 }
