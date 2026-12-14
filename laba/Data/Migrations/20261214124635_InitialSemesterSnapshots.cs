@@ -23,7 +23,6 @@ namespace laba.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_semester_snapshots", x => new { x.session_id, x.day });
-                    table.CheckConstraint("CK_semester_snapshots_day", "day >= 0");
                 });
         }
 

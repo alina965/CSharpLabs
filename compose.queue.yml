@@ -1,0 +1,38 @@
+x-queue-teacher: &queue-teacher
+  environment:
+    RABBITMQ_URI: amqp://laba:laba_password@rabbitmq:5672/
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+
+services:
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: laba
+      RABBITMQ_DEFAULT_PASS: laba_password
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_listener", "5672"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  history:
+    environment:
+      RABBITMQ_URI: amqp://laba:laba_password@rabbitmq:5672/
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  calculus:
+    <<: *queue-teacher
+  linear-algebra:
+    <<: *queue-teacher
+  discrete-math:
+    <<: *queue-teacher
+  programming:
+    <<: *queue-teacher
+  physics:
+    <<: *queue-teacher
+  english:
+    <<: *queue-teacher
