@@ -1,4 +1,6 @@
-namespace laba;
+using laba.Models;
+
+namespace laba.Strategies;
 
 public interface IStrategy
 {

@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using laba.Models;
+using laba.Services;
+using laba.Simulation;
+using laba.Strategies;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
@@ -8,9 +12,15 @@ public class Program
 {
     public static async Task Main(string[] args)
     {
+        if (args.Length > 0 && (args[0] == "--db-new" || args[0] == "--db-resume"))
+        {
+            await DbMode.RunAsync(args);
+            return;
+        }
+        
         if (args.Contains("--console"))
         {
-			var options = LoadOptions();
+            var options = LoadOptions();
             var engine = new SimulationEngine(new AlwaysAttendStrategy());
             DayResult result = null!;
             for (var day = 0; day < options.Days; day++)

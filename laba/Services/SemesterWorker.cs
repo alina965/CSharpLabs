@@ -1,11 +1,12 @@
+using laba.Simulation;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace laba;
+namespace laba.Services;
 
 public class SemesterWorker(
-    ISimulationEngine engine, 
-    IHostApplicationLifetime lifetime, 
+    ISimulationEngine engine,
+    IHostApplicationLifetime lifetime,
     ILogger<SemesterWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

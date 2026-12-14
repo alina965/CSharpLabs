@@ -1,3 +1,7 @@
+using laba.Models;
+using laba.Simulation;
+using laba.Strategies;
+
 namespace laba.Tests.Unit;
 
 public class StrategyTests
