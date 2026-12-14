@@ -171,6 +171,13 @@ public class SimulationEngine : ISimulationEngine
         IStrategy strategy,
         SemesterState semesterState)
     {
+        if (semesterState.Day < 0)
+        {
+            throw new ArgumentException(
+                "Невозможно восстановить семестр: номер дня отрицательный.",
+                nameof(semesterState));
+        }
+        
         return new SimulationEngine(strategy, semesterState);
     }
 }
