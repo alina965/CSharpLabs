@@ -12,8 +12,8 @@ using laba.Data;
 namespace laba.Data.Migrations
 {
     [DbContext(typeof(SemesterDbContext))]
-    [Migration("20261210131701_RemoveDayCheckConstraint")]
-    partial class RemoveDayCheckConstraint
+    [Migration("20261214124635_InitialSemesterSnapshots")]
+    partial class InitialSemesterSnapshots
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
